@@ -1,0 +1,29 @@
+// Sentinel analytics rule - successful MySQL login (excludes connections that were denied)
+let MyDevice = "<YOUR-DEVICE-NAME>";
+let MyTimeframe = ago(7d);
+let FailedConnections =
+    MySQLAudit_CL
+    | where TimeGenerated > MyTimeframe
+    | extend RawData = replace_string(RawData, "\t", " ")
+    | extend DeviceName = tostring(split(_ResourceId, "/")[-1])
+    | where DeviceName == MyDevice
+    | where RawData has "Access denied"
+    | extend ConnectionId = extract(@"^\S+\s+(\d+)\s+Connect", 1, RawData)
+    | distinct ConnectionId;
+MySQLAudit_CL
+| where TimeGenerated > MyTimeframe
+| extend RawData = replace_string(RawData, "\t", " ")
+| extend DeviceName = tostring(split(_ResourceId, "/")[-1])
+| where DeviceName == MyDevice
+| where RawData has "Connect"
+| extend ConnectionId = extract(@"^\S+\s+(\d+)\s+Connect", 1, RawData)
+| extend ActionType = case(
+    RawData has "Access denied", "LogonFailure",
+    ConnectionId in (FailedConnections), "Ignore",
+    "LogonSuccess")
+| where ActionType != "Ignore"
+| extend Username = replace_string(tostring(split(tostring(split(RawData, "@")[0]), " ")[-1]), "'", "")
+| extend IpAddress = replace_string(tostring(split(split(RawData, "@")[1], " ")[0]), "'", "")
+| where ActionType == "LogonSuccess"
+| project TimeGenerated, DeviceName, Username, IpAddress, ActionType, RawData
+| order by TimeGenerated desc

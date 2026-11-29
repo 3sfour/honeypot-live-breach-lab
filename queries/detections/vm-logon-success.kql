@@ -1,0 +1,8 @@
+// Sentinel analytics rule - successful logon to the honeypot VM
+// MDE truncates device names; use the name as it appears in DeviceInfo.
+let MyDevice = "<YOUR-DEVICE-NAME>";
+DeviceLogonEvents
+| where DeviceName == MyDevice
+| where AccountName in~ ("administrator", "guest")
+| where ActionType == "LogonSuccess"
+| project TimeGenerated, RemoteIP, AccountName, DeviceName, ActionType, LogonType

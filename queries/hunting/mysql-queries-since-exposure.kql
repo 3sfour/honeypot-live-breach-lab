@@ -1,0 +1,13 @@
+// Every query issued against MySQL since exposure
+let MyDevice = "<YOUR-DEVICE-NAME>";
+let ExposureTime = todatetime("<EXPOSURE-TIMESTAMP>");
+MySQLAudit_CL
+| where TimeGenerated > ExposureTime
+| where RawData has "Query"
+| extend RawData = replace_string(RawData, "\t", " ")
+| extend DeviceName = tostring(split(_ResourceId, "/")[-1])
+| where DeviceName == MyDevice
+| extend ActionType = "Query"
+| extend Query = split(RawData, "Query")[1]
+| project TimeGenerated, DeviceName, ActionType, Query, RawData
+| order by TimeGenerated desc

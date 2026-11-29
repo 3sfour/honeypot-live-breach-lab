@@ -1,0 +1,7 @@
+// Outbound traffic from the VM blocked by tenant egress controls (C2 / mining / pivot attempts)
+let MyDevice = "<YOUR-DEVICE-NAME>";
+NTANetAnalytics
+| where isnotempty(SrcVm)
+| where SrcVm endswith MyDevice
+| where DeniedOutFlows >= 1
+| project TimeGenerated, DeviceName = MyDevice, FlowType, FlowStatus, SrcIp, SrcPorts, DestIp, DestPort

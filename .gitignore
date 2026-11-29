@@ -1,0 +1,13 @@
+# course pdf
+docs/lab-checklist.pdf
+
+# raw evidence
+evidence/exports/*
+evidence/investigation-packages/*
+evidence/screenshots/*
+!evidence/**/.gitkeep
+
+# configs w/ passwords
+my.ini
+*.sql
+*.env

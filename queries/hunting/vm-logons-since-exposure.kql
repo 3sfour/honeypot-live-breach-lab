@@ -1,0 +1,8 @@
+// All admin/guest logon attempts against the VM since exposure
+let MyDevice = "<YOUR-DEVICE-NAME>";
+let ExposureTime = todatetime("<EXPOSURE-TIMESTAMP>");
+DeviceLogonEvents
+| where TimeGenerated > ExposureTime
+| where DeviceName == MyDevice
+| where AccountName in~ ("administrator", "guest")
+| project TimeGenerated, RemoteIP, AccountName, DeviceName, ActionType, LogonType
